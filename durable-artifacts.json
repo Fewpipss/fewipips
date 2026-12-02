@@ -570,7 +570,7 @@
    "id": "instant-100k-terms-chunk",
    "desc": "/terms/ tier exception mirrored in the terms chunk or hydration reverts it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "Instant $100K exception"
   },
   {
@@ -651,7 +651,7 @@
    "id": "instant-100k-ea-addon-terms-chunk",
    "desc": "/terms/ EA add-on approval mirrored in the terms chunk word-for-word or hydration reverts it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "paid add-ons for that account, with Expert Advisors subject to Fewpips approval"
   },
   {
@@ -815,7 +815,7 @@
    "id": "terms-min-payout-100-chunk",
    "desc": "/terms/ payout clause in the hydrating terms chunk, word-for-word or hydration reverts it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "Minimum payout is $100 USD on CFD and Futures accounts."
   },
   {
@@ -1213,7 +1213,7 @@
    "id": "terms-200k-exception-chunk",
    "desc": "Same paragraph in the terms chunk, or hydration removes it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "Instant $200K exception."
   },
   {
@@ -1312,7 +1312,7 @@
    "id": "terms-500k-exception-chunk",
    "desc": "/terms chunk carries the same Instant $500K paragraph, or hydration drops it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "Instant $500K exception. The Fewpips Instant $500,000 account and the Fewpips Futures Instant $500,000 account"
   },
   {
@@ -1360,7 +1360,7 @@
    "id": "terms-account-limits-chunk",
    "desc": "/terms chunk carries the same account-limits paragraph, or hydration drops it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "Account limits. The combined value of all CFD accounts held by one trader may not exceed $300,000"
   },
   {
@@ -1389,7 +1389,7 @@
    "id": "no-consistency-terms-chunk",
    "desc": "Same /terms wording in the hydrating terms chunk, or hydration reverts it",
    "type": "present_in",
-   "path": "_next/static/chunks/0he1vgjwt7klx.js",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
    "pattern": "No consistency rule applies to any Fewpips account."
   },
   {
@@ -1676,6 +1676,34 @@
    "type": "present_in",
    "path": "blog/prop-trading-vs-personal-trading-account/index.html",
    "pattern": "last 2 hours before the market closes for the weekend"
+  },
+  {
+   "id": "copy-trading-addon-legal",
+   "desc": "Copy trading is prohibited on ALL accounts unless the Copy Trading add-on was purchased - older /legal lines aligned with PTP rule 6 (Nick TG #18837/#18841, 2026-12-02)",
+   "type": "count_in",
+   "path": "legal/index.html",
+   "pattern": "unless the Copy Trading add-on was purchased",
+   "min": "6"
+  },
+  {
+   "id": "copy-trading-addon-terms",
+   "desc": "/terms 6. Prohibited Practices: copy trading only with the add-on (Nick TG #18837)",
+   "type": "present_in",
+   "path": "terms/index.html",
+   "pattern": "latency or arbitrage trading, tick-scalping hyperactivity, copy trading unless the Copy Trading add-on was purchased, third-party account management,"
+  },
+  {
+   "id": "copy-trading-addon-terms-chunk",
+   "desc": "Same /terms wording in the hydrating terms chunk, or hydration reverts it",
+   "type": "present_in",
+   "path": "_next/static/chunks/0he1vgjwt7kly.js",
+   "pattern": "latency or arbitrage trading, tick-scalping hyperactivity, copy trading unless the Copy Trading add-on was purchased, third-party account management,"
+  },
+  {
+   "id": "copy-trading-instant-only-gone",
+   "desc": "No /legal line limits copy trading to the Instant accounts any more (Nick TG #18837)",
+   "type": "absent",
+   "pattern": "Copy trading and managed accounts - except on the Instant"
   }
  ]
 }
