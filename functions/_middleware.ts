@@ -428,6 +428,76 @@ function footerScript(): string {
 }
 
 /**
+ * XMAS THEME (Nick TG #18859, 2026-12-02: "Can we enable Xmas theme for website?").
+ * Self-expiring: on from Dec 1 to the end of Jan 1 (US Eastern), nothing to remove afterwards.
+ *  - snow: a light canvas on every page, started after load + idle, paused in hidden tabs,
+ *    off for prefers-reduced-motion, pointer-events none.
+ *  - lights: a string of twinkling bulbs along the bottom edge of the nav (.nav and the
+ *    blog's .blog-nav), CSS only.
+ *  - Santa hat on the hero mascot (/ and /futures): CSS ::after on .mt5-center, so the
+ *    mascot image (the LCP element) is untouched and React never sees a DOM change.
+ *    The hat is cut from a Higgsfield edit of the mascot; every other pixel stays original.
+ * ?_xmas=1 forces it on, ?_xmas=0 off (A/B on one deploy); ?_promoDate also moves the window.
+ */
+const XMAS = { start: "2026-12-01T00:00:00-05:00", end: "2027-01-02T00:00:00-05:00" };
+const XMAS_HAT = "/xmas/mascot-santa-hat-v1.webp"; // 640x216, x aligned to the 640px mascot, top 48px above it
+
+function xmasOn(reqUrl: string): boolean {
+  const q = new URL(reqUrl).searchParams.get("_xmas");
+  if (q === "1") return true;
+  if (q === "0") return false;
+  const now = pickNow(reqUrl);
+  return now >= Date.parse(XMAS.start) && now < Date.parse(XMAS.end);
+}
+
+function xmasStyle(): string {
+  // Bulbs: four colours, two layers (::before red+green, ::after gold+white) that twinkle in turn.
+  const bulb = (c: string, glow: string, x: number) =>
+    "radial-gradient(circle at 50% 50%," + c + " 0 2.6px," + glow + " 3.2px,transparent 6.5px) " +
+    x + "px 0/96px 14px repeat-x";
+  return (
+    "<style id=\"fp-xmas\">" +
+    ".nav::before,.nav::after,.blog-nav::before,.blog-nav::after{content:\"\";position:absolute;left:0;right:0;" +
+    "bottom:-7px;height:14px;pointer-events:none}" +
+    ".nav::before,.blog-nav::before{background:" +
+    bulb("#ff4141", "rgba(255,65,65,.38)", 0) + "," + bulb("#42ff00", "rgba(66,255,0,.34)", 48) +
+    ";animation:fpxTw 2.6s ease-in-out infinite alternate}" +
+    ".nav::after,.blog-nav::after{background:" +
+    bulb("#ffc02e", "rgba(255,192,46,.38)", 24) + "," + bulb("#ffffff", "rgba(255,255,255,.32)", 72) +
+    ";animation:fpxTw 2.6s ease-in-out -1.3s infinite alternate}" +
+    "@keyframes fpxTw{0%{opacity:1}100%{opacity:.35}}" +
+    ".mt5-center::after{content:\"\";position:absolute;left:0;top:0;width:100%;aspect-ratio:640/216;" +
+    "transform:translateY(-22.2222%);background:url(" + XMAS_HAT + ") center/100% 100% no-repeat;" +
+    "pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}" +
+    ".fpx-snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}" +
+    "@media(prefers-reduced-motion:reduce){.nav::before,.nav::after,.blog-nav::before,.blog-nav::after{animation:none}}" +
+    "</style>"
+  );
+}
+
+// Snow. Starts after the load event + idle time, so it never competes with the first paint.
+const xmasScript =
+  "<script>(function(){if(window.__fpXmas)return;window.__fpXmas=1;" +
+  "try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}" +
+  "function start(){var c=document.createElement('canvas');c.className='fpx-snow';c.setAttribute('aria-hidden','true');" +
+  "document.body.appendChild(c);var x=c.getContext('2d');if(!x)return;" +
+  "var d=Math.min(window.devicePixelRatio||1,1.5),W=0,H=0,f=[],run=1,last=0;" +
+  "function mk(top){return{x:Math.random()*W,y:top?-6:Math.random()*H,r:.6+Math.random()*1.9,s:.25+Math.random()*.7," +
+  "a:Math.random()*6.283,w:.004+Math.random()*.01,o:.3+Math.random()*.5}}" +
+  "function rs(){W=innerWidth;H=innerHeight;c.width=Math.round(W*d);c.height=Math.round(H*d);x.setTransform(d,0,0,d,0,0);" +
+  "var n=Math.round(Math.min(90,Math.max(26,W*H/16000)));while(f.length<n)f.push(mk(0));f.length=n}" +
+  "rs();addEventListener('resize',rs);" +
+  "function tick(t){if(!run)return;requestAnimationFrame(tick);var k=last?Math.min(3,(t-last)/16.7):1;last=t;" +
+  "x.clearRect(0,0,W,H);x.fillStyle='#fff';" +
+  "for(var i=0;i<f.length;i++){var p=f[i];p.a+=p.w*k;p.y+=p.s*k*(.6+p.r*.25);p.x+=Math.sin(p.a)*.35*k;" +
+  "if(p.y>H+6){f[i]=mk(1);continue}if(p.x>W+6)p.x=-6;else if(p.x<-6)p.x=W+6;" +
+  "x.globalAlpha=p.o;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}}" +
+  "document.addEventListener('visibilitychange',function(){if(document.hidden){run=0}else if(!run){run=1;last=0;requestAnimationFrame(tick)}});" +
+  "requestAnimationFrame(tick)}" +
+  "function go(){(window.requestIdleCallback||function(cb){setTimeout(cb,200)})(start,{timeout:2500})}" +
+  "if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>";
+
+/**
  * /fp-help/promo.json - the promotion live RIGHT NOW, for the chat help panel (promo card on
  * Home + News tab) and the teaser bubble (livechat-greeting.js).
  *
@@ -494,6 +564,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
     if (!ct.includes("text/html")) return res;
     const b = feedP ? pickBanner(ctx.request.url, await feedP) : null;
     const sb = strikeBarOn(ctx.request.url); // top bar: every page, not just the landings
+    const xm = xmasOn(ctx.request.url);      // Xmas theme: every page while its window is open
 
     const transformed = new HTMLRewriter()
       .on("head", {
@@ -505,6 +576,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
             el.append(strikeBarStyle(), { html: true });
             el.append(strikeBarBoot, { html: true });
           }
+          if (xm) el.append(xmasStyle(), { html: true }); // lights + mascot hat at first paint
           // The banner markup is injected by script AFTER hydration, so preload the
           // image or it pops in late.
           //
@@ -534,6 +606,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
           el.append(footerScript(), { html: true });         // Telegram community link, ALL pages
           if (b) el.append(bannerScript(b), { html: true });  // promo banner, / and /futures only
           if (sb) el.append(strikeBarScript(), { html: true }); // STRIKE top bar, ALL pages
+          if (xm) el.append(xmasScript, { html: true });       // snow, ALL pages
         },
       })
       .transform(res);
