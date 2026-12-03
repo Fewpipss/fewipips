@@ -1704,6 +1704,19 @@
    "desc": "No /legal line limits copy trading to the Instant accounts any more (Nick TG #18837)",
    "type": "absent",
    "pattern": "Copy trading and managed accounts - except on the Instant"
+  },
+  {
+   "id": "xmas-theme-wired",
+   "desc": "Xmas theme Dec 1 - Jan 1 ET (Nick TG #18859): snow, nav lights, Santa hat on the hero mascot. Self-expiring; remove this check together with the theme code in January.",
+   "type": "present_in",
+   "path": "functions/_middleware.ts",
+   "pattern": "if (xm) el.append(xmasStyle(), { html: true });"
+  },
+  {
+   "id": "xmas-hat-image",
+   "desc": "Santa hat layer for the hero mascot (referenced by the Xmas theme CSS)",
+   "type": "file_exists",
+   "path": "xmas/mascot-santa-hat-v1.webp"
   }
  ]
 }
