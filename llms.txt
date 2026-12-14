@@ -7,7 +7,7 @@
 - Up to 90% profit split
 - No time limits on evaluations
 - Instant funded accounts (skip the challenge) and multi-step challenge paths
-- Crypto payouts processed in 24 hours or less (USDT, USDC, ETH, BTC)
+- Crypto payouts processed in 24 hours or less (USDT, USDC, BTC)
 - Multiple funding paths: Instant, 1-Step, 2-Step, 3-Step
 
 ## Key blog guides (education & rules)
